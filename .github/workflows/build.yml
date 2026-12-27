@@ -1,0 +1,57 @@
+
+name: Build ALIEN RECORDER for Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install PyInstaller
+        run: pip install pyinstaller
+
+      - name: Download FFmpeg
+        shell: pwsh
+        run: |
+          Invoke-WebRequest `
+            -Uri "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" `
+            -OutFile "ffmpeg.zip"
+
+          Expand-Archive -Path "ffmpeg.zip" -DestinationPath "ffmpeg_temp"
+
+          $ffmpeg = Get-ChildItem -Path "ffmpeg_temp" `
+            -Filter "ffmpeg.exe" -Recurse |
+            Select-Object -First 1
+
+          if (!$ffmpeg) {
+            throw "FFmpeg executable not found"
+          }
+
+          Copy-Item $ffmpeg.FullName "./ffmpeg.exe"
+
+      - name: Build Windows EXE
+        run: |
+          pyinstaller --noconfirm --clean --onefile --windowed --name ALIEN-RECORDER --add-binary "ffmpeg.exe;." main.py
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: ALIEN-RECORDER-Windows
+          path: dist/ALIEN-RECORDER.exe
+          if-no-files-found: error
+          retention-days: 30
