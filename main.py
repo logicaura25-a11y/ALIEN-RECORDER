@@ -6,7 +6,6 @@ import shutil
 import tempfile
 import subprocess
 import tkinter as tk
-
 from tkinter import ttk, filedialog, messagebox
 from datetime import datetime
 
@@ -33,14 +32,15 @@ class AlienRecorder:
     def __init__(self, root):
 
         self.root = root
-        self.root.title("ALIEN RECORDER V1.1")
-        self.root.geometry("650x650")
+        self.root.title("ALIEN RECORDER V1.2")
+        self.root.geometry("900x720")
+        self.root.minsize(650, 600)
+        self.root.resizable(True, True)
         self.root.configure(bg="#101522")
-        self.root.resizable(False, False)
 
         self.process = None
-        self.ffmpeg = None
         self.log_file = None
+        self.ffmpeg = None
 
         self.folder = os.path.join(
             os.path.expanduser("~"), "Videos"
@@ -48,7 +48,6 @@ class AlienRecorder:
 
         self.temp_folder = None
         self.segments = []
-
         self.elapsed = 0
         self.started_at = None
         self.state = "idle"
@@ -59,7 +58,6 @@ class AlienRecorder:
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
 
     def label(self, parent, text, size=11, color="#dce7f7"):
-
         return tk.Label(
             parent,
             text=text,
@@ -71,31 +69,27 @@ class AlienRecorder:
     def create_ui(self):
 
         self.label(
-            self.root, APP_NAME, 27, "#55d6ff"
-        ).pack(pady=(22, 2))
+            self.root, APP_NAME, 29, "#55d6ff"
+        ).pack(pady=(25, 4))
 
         self.label(
-            self.root,
-            "HD SCREEN RECORDING STUDIO",
-            10,
-            "#8496b3"
+            self.root, "HD SCREEN RECORDING STUDIO",
+            11, "#8496b3"
         ).pack()
 
         panel = tk.Frame(
             self.root,
             bg="#1b2638",
-            padx=22,
-            pady=18
+            padx=30,
+            pady=20
         )
-
-        panel.pack(fill="x", padx=25, pady=22)
+        panel.pack(fill="x", padx=35, pady=25)
 
         self.status = self.label(
-            panel, "● READY", 12, "#39df9b"
+            panel, "● READY", 14, "#39df9b"
         )
-
         self.status.grid(
-            row=0, column=0, columnspan=2, pady=8
+            row=0, column=0, columnspan=2, pady=12
         )
 
         settings = [
@@ -109,37 +103,34 @@ class AlienRecorder:
         for i, (name, values) in enumerate(settings, start=1):
 
             self.label(
-                panel, name
-            ).grid(row=i, column=0, sticky="w", pady=9)
+                panel, name, 12
+            ).grid(row=i, column=0, sticky="w", pady=10)
 
             combo = ttk.Combobox(
                 panel,
                 values=values,
                 state="readonly",
-                width=20
+                width=22
             )
 
             combo.set(values[0])
-
-            combo.grid(
-                row=i, column=1, sticky="e", padx=15
-            )
+            combo.grid(row=i, column=1, padx=25, pady=8)
 
             self.controls[name] = combo
 
         self.label(
-            panel, "Microphone device (optional)"
-        ).grid(row=4, column=0, sticky="w", pady=9)
+            panel, "Microphone device (optional)", 11
+        ).grid(row=4, column=0, sticky="w", pady=10)
 
-        self.mic = ttk.Entry(panel, width=25)
-        self.mic.grid(row=4, column=1, padx=15)
+        self.mic = ttk.Entry(panel, width=27)
+        self.mic.grid(row=4, column=1, padx=25)
 
         self.label(
-            panel, "System audio device (optional)"
-        ).grid(row=5, column=0, sticky="w", pady=9)
+            panel, "System audio device (optional)", 11
+        ).grid(row=5, column=0, sticky="w", pady=10)
 
-        self.system_audio = ttk.Entry(panel, width=25)
-        self.system_audio.grid(row=5, column=1, padx=15)
+        self.system_audio = ttk.Entry(panel, width=27)
+        self.system_audio.grid(row=5, column=1, padx=25)
 
         tk.Button(
             panel,
@@ -148,22 +139,19 @@ class AlienRecorder:
             bg="#344966",
             fg="white",
             relief="flat",
-            padx=12
-        ).grid(
-            row=6, column=0, columnspan=2, pady=12
-        )
+            padx=15,
+            pady=7
+        ).grid(row=6, column=0, columnspan=2, pady=12)
 
         folder_frame = tk.Frame(
             self.root, bg="#101522"
         )
-
-        folder_frame.pack(fill="x", padx=30)
+        folder_frame.pack(fill="x", padx=40)
 
         self.folder_text = self.label(
             folder_frame,
             "Save: " + self.folder,
-            9,
-            "#aab6cc"
+            10, "#aab6cc"
         )
 
         self.folder_text.pack(
@@ -172,24 +160,23 @@ class AlienRecorder:
 
         tk.Button(
             folder_frame,
-            text="Browse",
+            text="CHANGE FOLDER",
             command=self.choose_folder,
             bg="#273750",
             fg="white",
-            relief="flat"
+            relief="flat",
+            padx=15
         ).pack(side="right")
 
         self.timer = self.label(
-            self.root, "00:00:00", 32, "#55d6ff"
+            self.root, "00:00:00", 38, "#55d6ff"
         )
-
-        self.timer.pack(pady=20)
+        self.timer.pack(pady=25)
 
         buttons = tk.Frame(
             self.root, bg="#101522"
         )
-
-        buttons.pack(pady=8)
+        buttons.pack(pady=12)
 
         self.start_btn = tk.Button(
             buttons,
@@ -197,13 +184,12 @@ class AlienRecorder:
             command=self.start,
             bg="#e53955",
             fg="white",
-            font=("Segoe UI", 12, "bold"),
-            width=12,
-            pady=12,
+            font=("Segoe UI", 13, "bold"),
+            width=13,
+            pady=13,
             relief="flat"
         )
-
-        self.start_btn.grid(row=0, column=0, padx=5)
+        self.start_btn.grid(row=0, column=0, padx=8)
 
         self.pause_btn = tk.Button(
             buttons,
@@ -211,14 +197,13 @@ class AlienRecorder:
             command=self.pause,
             bg="#e6a23c",
             fg="black",
-            font=("Segoe UI", 11, "bold"),
-            width=12,
-            pady=12,
+            font=("Segoe UI", 12, "bold"),
+            width=13,
+            pady=13,
             relief="flat",
             state="disabled"
         )
-
-        self.pause_btn.grid(row=0, column=1, padx=5)
+        self.pause_btn.grid(row=0, column=1, padx=8)
 
         self.stop_btn = tk.Button(
             buttons,
@@ -226,27 +211,24 @@ class AlienRecorder:
             command=self.stop,
             bg="#344966",
             fg="white",
-            font=("Segoe UI", 12, "bold"),
-            width=12,
-            pady=12,
+            font=("Segoe UI", 13, "bold"),
+            width=13,
+            pady=13,
             relief="flat",
             state="disabled"
         )
-
-        self.stop_btn.grid(row=0, column=2, padx=5)
+        self.stop_btn.grid(row=0, column=2, padx=8)
 
         self.label(
             self.root,
             "Unlimited duration | Limited by available disk space",
-            9,
-            "#8496b3"
+            10, "#8496b3"
         ).pack(pady=15)
 
         self.label(
             self.root,
-            "ALIEN TECHNOLOGY | VERSION 1.1",
-            9,
-            "#65738b"
+            "ALIEN TECHNOLOGY | VERSION 1.2",
+            9, "#65738b"
         ).pack(side="bottom", pady=12)
 
     def choose_folder(self):
@@ -255,45 +237,28 @@ class AlienRecorder:
 
         if folder:
             self.folder = folder
-
-            self.folder_text.config(
-                text="Save: " + folder
-            )
+            self.folder_text.config(text="Save: " + folder)
 
     def list_devices(self):
 
         ffmpeg = get_ffmpeg()
 
         if not ffmpeg:
-            messagebox.showerror(
-                "FFmpeg Missing",
-                "FFmpeg executable not found."
-            )
+            messagebox.showerror("Error", "FFmpeg not found.")
             return
 
-        try:
-            result = subprocess.run(
-                [
-                    ffmpeg,
-                    "-list_devices", "true",
-                    "-f", "dshow",
-                    "-i", "dummy"
-                ],
-                capture_output=True,
-                text=True,
-                timeout=15,
-                creationflags=getattr(
-                    subprocess, "CREATE_NO_WINDOW", 0
-                )
-            )
+        result = subprocess.run(
+            [ffmpeg, "-list_devices", "true",
+             "-f", "dshow", "-i", "dummy"],
+            capture_output=True,
+            text=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        )
 
-            messagebox.showinfo(
-                "Audio Devices",
-                result.stderr[-6000:] or "No device found."
-            )
-
-        except Exception as e:
-            messagebox.showerror("Error", str(e))
+        messagebox.showinfo(
+            "Audio Devices",
+            result.stderr[-6000:] or "No devices found."
+        )
 
     def make_command(self, output):
 
@@ -306,6 +271,8 @@ class AlienRecorder:
             "Balanced": "25",
             "Ultra High": "17"
         }[quality]
+
+        # FIXED: Input options are placed before their inputs.
 
         cmd = [
             self.ffmpeg,
@@ -340,7 +307,6 @@ class AlienRecorder:
             cmd += ["-map", "1:a:0"]
 
         elif len(devices) == 2:
-
             cmd += [
                 "-filter_complex",
                 "[1:a:0][2:a:0]amix=inputs=2:duration=longest[aout]",
@@ -368,44 +334,27 @@ class AlienRecorder:
         ]
 
         if devices:
-            cmd += [
-                "-c:a", "aac",
-                "-b:a", "160k"
-            ]
+            cmd += ["-c:a", "aac", "-b:a", "160k"]
 
-        cmd += [
-            "-f", "matroska",
-            output
-        ]
+        cmd += ["-f", "matroska", output]
 
         return cmd
 
     def begin_segment(self):
 
-        filename = (
-            f"segment_{len(self.segments):04d}.mkv"
-        )
+        filename = f"segment_{len(self.segments):04d}.mkv"
+        path = os.path.join(self.temp_folder, filename)
 
-        path = os.path.join(
-            self.temp_folder, filename
-        )
-
-        self.log_file = tempfile.TemporaryFile(
-            mode="w+b"
-        )
+        self.log_file = tempfile.TemporaryFile(mode="w+b")
 
         try:
 
-            command = self.make_command(path)
-
             self.process = subprocess.Popen(
-                command,
+                self.make_command(path),
                 stdin=subprocess.PIPE,
                 stdout=subprocess.DEVNULL,
                 stderr=self.log_file,
-                creationflags=getattr(
-                    subprocess, "CREATE_NO_WINDOW", 0
-                )
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)
             )
 
             time.sleep(1)
@@ -422,13 +371,9 @@ class AlienRecorder:
                 self.log_file.close()
                 self.log_file = None
 
-                raise RuntimeError(
-                    "FFmpeg failed to start:\n\n" +
-                    error[-4000:]
-                )
+                raise RuntimeError(error[-4000:])
 
             self.segments.append(path)
-
             return True
 
         except Exception as e:
@@ -440,10 +385,8 @@ class AlienRecorder:
             self.process = None
 
             messagebox.showerror(
-                "FFmpeg Error",
-                str(e)
+                "FFmpeg Error", str(e)
             )
-
             return False
 
     def finish_segment(self):
@@ -455,18 +398,15 @@ class AlienRecorder:
         self.process = None
 
         try:
-
             process.stdin.write(b"q\n")
             process.stdin.flush()
             process.wait(timeout=30)
 
         except subprocess.TimeoutExpired:
-
             process.kill()
             process.wait()
 
         except Exception:
-
             if process.poll() is None:
                 process.kill()
                 process.wait()
@@ -480,20 +420,15 @@ class AlienRecorder:
         self.ffmpeg = get_ffmpeg()
 
         if not self.ffmpeg:
-
             messagebox.showerror(
                 "FFmpeg Missing",
-                "FFmpeg not found.\n"
-                "Install FFmpeg or use the bundled EXE."
+                "FFmpeg not found."
             )
-
             return
 
         try:
 
-            os.makedirs(
-                self.folder, exist_ok=True
-            )
+            os.makedirs(self.folder, exist_ok=True)
 
             self.temp_folder = os.path.join(
                 self.folder,
@@ -507,7 +442,6 @@ class AlienRecorder:
             self.elapsed = 0
 
             if not self.begin_segment():
-
                 self.cleanup()
                 return
 
@@ -515,8 +449,7 @@ class AlienRecorder:
             self.state = "recording"
 
             self.status.config(
-                text="● RECORDING",
-                fg="#ff405b"
+                text="● RECORDING", fg="#ff405b"
             )
 
             self.start_btn.config(state="disabled")
@@ -524,31 +457,22 @@ class AlienRecorder:
             self.stop_btn.config(state="normal")
 
         except Exception as e:
-
-            messagebox.showerror(
-                "Start Error", str(e)
-            )
+            messagebox.showerror("Start Error", str(e))
 
     def pause(self):
 
         if self.state == "recording":
 
-            self.elapsed += (
-                time.time() - self.started_at
-            )
-
+            self.elapsed += time.time() - self.started_at
             self.finish_segment()
 
             self.state = "paused"
 
             self.status.config(
-                text="Ⅱ PAUSED",
-                fg="#e6a23c"
+                text="Ⅱ PAUSED", fg="#e6a23c"
             )
 
-            self.pause_btn.config(
-                text="▶ RESUME"
-            )
+            self.pause_btn.config(text="▶ RESUME")
 
         elif self.state == "paused":
 
@@ -558,13 +482,10 @@ class AlienRecorder:
                 self.state = "recording"
 
                 self.status.config(
-                    text="● RECORDING",
-                    fg="#ff405b"
+                    text="● RECORDING", fg="#ff405b"
                 )
 
-                self.pause_btn.config(
-                    text="Ⅱ PAUSE"
-                )
+                self.pause_btn.config(text="Ⅱ PAUSE")
 
     def stop(self):
 
@@ -572,18 +493,13 @@ class AlienRecorder:
             return
 
         if self.state == "recording":
-
-            self.elapsed += (
-                time.time() - self.started_at
-            )
+            self.elapsed += time.time() - self.started_at
 
         self.finish_segment()
-
         self.state = "processing"
 
         self.status.config(
-            text="PROCESSING VIDEO...",
-            fg="#55d6ff"
+            text="PROCESSING VIDEO...", fg="#55d6ff"
         )
 
         self.pause_btn.config(state="disabled")
@@ -606,8 +522,7 @@ class AlienRecorder:
             if len(self.segments) == 1:
 
                 cmd = [
-                    self.ffmpeg,
-                    "-y",
+                    self.ffmpeg, "-y",
                     "-i", self.segments[0],
                     "-c", "copy",
                     "-movflags", "+faststart",
@@ -620,9 +535,7 @@ class AlienRecorder:
                     self.temp_folder, "concat.txt"
                 )
 
-                with open(
-                    list_file, "w", encoding="utf-8"
-                ) as f:
+                with open(list_file, "w", encoding="utf-8") as f:
 
                     for segment in self.segments:
 
@@ -639,8 +552,7 @@ class AlienRecorder:
                         )
 
                 cmd = [
-                    self.ffmpeg,
-                    "-y",
+                    self.ffmpeg, "-y",
                     "-f", "concat",
                     "-safe", "0",
                     "-i", list_file,
@@ -657,14 +569,10 @@ class AlienRecorder:
             )
 
             if result.returncode != 0:
-
-                raise RuntimeError(
-                    result.stderr[-4000:]
-                )
+                raise RuntimeError(result.stderr[-4000:])
 
             self.status.config(
-                text="● RECORDING SAVED",
-                fg="#39df9b"
+                text="● RECORDING SAVED", fg="#39df9b"
             )
 
             messagebox.showinfo(
@@ -675,15 +583,10 @@ class AlienRecorder:
         except Exception as e:
 
             self.status.config(
-                text="● EXPORT FAILED",
-                fg="#ff405b"
+                text="● EXPORT FAILED", fg="#ff405b"
             )
 
-            messagebox.showerror(
-                "Export Error",
-                str(e)
-            )
-
+            messagebox.showerror("Export Error", str(e))
             self.temp_folder = None
 
         self.state = "idle"
@@ -703,14 +606,8 @@ class AlienRecorder:
 
     def cleanup(self):
 
-        if self.temp_folder and os.path.isdir(
-            self.temp_folder
-        ):
-
-            shutil.rmtree(
-                self.temp_folder,
-                ignore_errors=True
-            )
+        if self.temp_folder and os.path.isdir(self.temp_folder):
+            shutil.rmtree(self.temp_folder, ignore_errors=True)
 
         self.temp_folder = None
 
@@ -729,8 +626,7 @@ class AlienRecorder:
                     self.log_file = None
 
                 self.status.config(
-                    text="● RECORDING ERROR",
-                    fg="#ff405b"
+                    text="● RECORDING ERROR", fg="#ff405b"
                 )
 
                 self.start_btn.config(state="normal")
@@ -739,21 +635,18 @@ class AlienRecorder:
 
                 messagebox.showerror(
                     "Recording Error",
-                    "FFmpeg stopped unexpectedly. "
-                    "Temporary video files are preserved."
+                    "FFmpeg stopped unexpectedly."
                 )
 
             else:
 
                 elapsed = int(
-                    self.elapsed +
-                    time.time() - self.started_at
+                    self.elapsed + time.time() - self.started_at
                 )
 
                 self.show_time(elapsed)
 
         elif self.state == "paused":
-
             self.show_time(int(self.elapsed))
 
         self.root.after(500, self.tick)
@@ -774,7 +667,7 @@ class AlienRecorder:
 
             if not messagebox.askyesno(
                 "Exit",
-                "Stop recording and close application?"
+                "Stop recording and close?"
             ):
                 return
 
