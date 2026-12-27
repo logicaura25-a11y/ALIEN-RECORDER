@@ -1,4 +1,3 @@
-
 import os
 import re
 import sys
@@ -17,15 +16,23 @@ from tkinter import ttk, filedialog, messagebox
 APP_NAME = "ALIEN RECORDER"
 
 
+def resource_path(filename):
+    """Find a bundled resource or a file beside main.py."""
+    if getattr(sys, "frozen", False):
+        base = Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
+    else:
+        base = Path(__file__).resolve().parent
+    return base / filename
+
+
 def get_ffmpeg():
-    """Find FFmpeg bundled by GitHub Actions or available on PATH."""
     candidates = []
 
     if getattr(sys, "frozen", False):
-        candidates.append(Path(sys._MEIPASS) / "ffmpeg.exe")
+        candidates.append(resource_path("ffmpeg.exe"))
         candidates.append(Path(sys.executable).parent / "ffmpeg.exe")
 
-    candidates.append(Path(__file__).parent / "ffmpeg.exe")
+    candidates.append(Path(__file__).resolve().parent / "ffmpeg.exe")
 
     for path in candidates:
         if path.is_file():
@@ -42,6 +49,14 @@ class AlienRecorder:
         self.root.minsize(650, 620)
         self.root.resizable(True, True)
         self.root.configure(bg="#10131c")
+
+        # Set the same logo on the application window and taskbar.
+        self.icon_path = resource_path("alien-recorder.ico")
+        if self.icon_path.is_file():
+            try:
+                self.root.iconbitmap(default=str(self.icon_path))
+            except tk.TclError:
+                pass
 
         self.ffmpeg = get_ffmpeg()
 
@@ -93,7 +108,6 @@ class AlienRecorder:
             bg="#10131c"
         ).pack(pady=(3, 0))
 
-        # Buttons stay at the top and remain visible.
         button_bar = tk.Frame(self.root, bg="#10131c")
         button_bar.pack(fill="x", padx=20, pady=10)
 
@@ -129,7 +143,6 @@ class AlienRecorder:
         )
         self.stop_btn.pack(side="left", expand=True, fill="x", padx=4)
 
-        # Scrollable settings area
         outer = tk.Frame(self.root, bg="#10131c")
         outer.pack(fill="both", expand=True, padx=20, pady=(5, 12))
 
@@ -555,9 +568,7 @@ class AlienRecorder:
             self.pause_btn.config(state="normal", text="Ⅱ PAUSE")
             self.stop_btn.config(state="normal")
 
-            self.status_label.config(
-                text="Recording..."
-            )
+            self.status_label.config(text="Recording...")
 
         except Exception as error:
             self.cleanup_temp()
@@ -621,7 +632,9 @@ class AlienRecorder:
             self.pause_btn.config(state="disabled")
             self.stop_btn.config(state="disabled")
 
-            self.status_label.config(text="Recording stopped due to an error.")
+            self.status_label.config(
+                text="Recording stopped due to an error."
+            )
 
             messagebox.showerror(
                 "Recording Error",
