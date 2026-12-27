@@ -1,2 +1,2 @@
-
-Pillow
+# ALIEN RECORDER uses Python standard libraries.
+# FFmpeg is bundled during the Windows build.
